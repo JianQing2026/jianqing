@@ -1,2 +1,0 @@
-# jianqing
-Literature remains evergreen.
