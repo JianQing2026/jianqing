@@ -1,21 +1,24 @@
 ﻿const express = require('express');
-const { Pool } = require('pg');
-const cors = require('cors');
 const path = require('path');
+const cors = require('cors');
+const { Pool } = require('pg');
 const fs = require('fs');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 
+// 基础中间件
 app.use(cors());
 app.use(express.json());
+// 托管 public 静态文件
 app.use(express.static(path.join(__dirname, 'public')));
 
+// 数据库连接池
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false }
 });
 
+// 初始化数据表
 async function initTables() {
   const client = await pool.connect();
   try {
@@ -106,6 +109,7 @@ async function initTables() {
 }
 initTables().catch(console.error);
 
+// 自动加载路由
 const routesPath = path.join(__dirname, 'routes');
 if (fs.existsSync(routesPath)) {
   fs.readdirSync(routesPath).forEach(file => {
@@ -116,14 +120,15 @@ if (fs.existsSync(routesPath)) {
   });
 }
 
+// 健康检查
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: '青简后端服务运行正常' });
 });
 
+// 单页应用回退：所有非接口请求返回首页
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-app.listen(PORT, () => {
-  console.log(`青简服务已启动，端口：${PORT}`);
-});
+// Vercel Serverless 导出（核心：去掉 listen，直接导出 app）
+module.exports = app;
