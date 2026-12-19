@@ -1,0 +1,1199 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>青简 - 安放内心的文字角落</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
+        
+        :root {
+            --bg-primary: #faf8f5;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f5f1eb;
+            --text-primary: #2c2c2c;
+            --text-secondary: #6b635a;
+            --text-tertiary: #9a9186;
+            --border-color: #e8e2d9;
+            --accent: #8b3a3a;
+            --accent-light: #a85454;
+            --shadow: 0 2px 12px rgba(0,0,0,0.04);
+            --shadow-hover: 0 8px 24px rgba(0,0,0,0.06);
+        }
+        
+        [data-theme="dark"] {
+            --bg-primary: #1a1d23;
+            --bg-secondary: #22262e;
+            --bg-tertiary: #2a2f38;
+            --text-primary: #e2e4e8;
+            --text-secondary: #a0a5ad;
+            --text-tertiary: #6c727c;
+            --border-color: #333842;
+            --accent: #c26b6b;
+            --accent-light: #d48585;
+            --shadow: 0 2px 12px rgba(0,0,0,0.2);
+            --shadow-hover: 0 8px 24px rgba(0,0,0,0.3);
+        }
+        
+        * { transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease; }
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .card-hover { transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .card-hover::before {
+            content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 3px;
+            background-color: var(--accent); transform: scaleY(0); transition: transform 0.3s ease; transform-origin: top;
+        }
+        .card-hover:hover::before { transform: scaleY(1); }
+        .card-hover:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+        
+        textarea, input, select { background-color: var(--bg-secondary); color: var(--text-primary); border-color: var(--border-color); }
+        textarea:focus, input:focus, select:focus { border-color: var(--accent); outline: none; }
+        
+        .article-content { white-space: pre-wrap; line-height: 2; }
+        .article-content::first-letter {
+            font-size: 2.2em; float: left; line-height: 1; margin-right: 8px;
+            color: var(--accent); font-weight: 600;
+        }
+        .poetry .article-content::first-letter { font-size: inherit; float: none; margin: 0; color: inherit; font-weight: inherit; }
+        
+        .nav-link { position: relative; color: var(--text-secondary); }
+        .nav-link.active { color: var(--text-primary); }
+        .nav-link.active::after {
+            content: ''; position: absolute; bottom: -2px; left: 0;
+            width: 100%; height: 2px; background-color: var(--accent);
+        }
+        
+        .btn-primary { background-color: var(--accent); color: white; }
+        .btn-primary:hover { background-color: var(--accent-light); }
+        .btn-secondary { border: 1px solid var(--border-color); color: var(--text-secondary); }
+        .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+        
+        .bg-card { background-color: var(--bg-secondary); border: 1px solid var(--border-color); box-shadow: var(--shadow); }
+        .bg-soft { background-color: var(--bg-tertiary); }
+        .text-primary { color: var(--text-primary); }
+        .text-secondary { color: var(--text-secondary); }
+        .text-tertiary { color: var(--text-tertiary); }
+        .text-accent { color: var(--accent); }
+        .border-base { border-color: var(--border-color); }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-tertiary); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+        
+        .seal {
+            font-family: 'Noto Serif SC', serif; color: var(--accent);
+            border: 2px solid var(--accent); padding: 2px 6px; font-size: 12px;
+            border-radius: 2px; letter-spacing: 2px;
+        }
+        
+        .topic-tag {
+            display: inline-block; padding: 2px 10px; font-size: 12px;
+            border-radius: 999px; background-color: var(--bg-tertiary); color: var(--text-secondary);
+        }
+        
+        .modal {
+            display: none; position: fixed; inset: 0;
+            background-color: rgba(0,0,0,0.4); z-index: 100;
+            align-items: center; justify-content: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background-color: var(--bg-secondary); border-radius: 12px;
+            padding: 30px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto;
+        }
+
+        /* 专注模式 */
+        #focus-mode {
+            display: none; position: fixed; inset: 0; z-index: 200;
+            background-color: #0f1115; color: #c9cdd4;
+        }
+        #focus-mode.active { display: block; }
+        .focus-editor {
+            width: 100%; height: 70vh; background: transparent; border: none;
+            color: #c9cdd4; font-size: 18px; line-height: 2; resize: none;
+            font-family: 'Noto Serif SC', serif;
+        }
+        .focus-editor:focus { outline: none; }
+
+        .reading-progress {
+            position: fixed; top: 0; left: 0; height: 2px;
+            background-color: var(--accent); z-index: 60; width: 0%;
+        }
+
+        /* 温柔预警弹窗 */
+        .warm-modal {
+            display: none; position: fixed; inset: 0; z-index: 150;
+            background: rgba(0,0,0,0.5); align-items: center; justify-content: center;
+        }
+        .warm-modal.active { display: flex; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div class="reading-progress" id="reading-progress"></div>
+
+    <!-- 顶部导航 -->
+    <header class="bg-card/80 backdrop-blur-sm border-b border-base sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-8">
+                <h1 class="text-xl font-bold cursor-pointer flex items-center gap-2" onclick="showPage('home')">
+                    <span class="seal">青简</span>
+                </h1>
+                <nav class="hidden md:flex gap-6 text-sm">
+                    <a class="nav-link active cursor-pointer hover:text-primary" onclick="showPage('home')">广场</a>
+                    <a class="nav-link cursor-pointer hover:text-primary" onclick="showPage('topics')">话题库</a>
+                    <a class="nav-link cursor-pointer hover:text-primary" onclick="showPage('letters')">书信漂流</a>
+                    <a class="nav-link cursor-pointer hover:text-primary" onclick="showPage('create')">创作</a>
+                    <a class="nav-link cursor-pointer hover:text-primary" onclick="showPage('mine')">我的</a>
+                </nav>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="toggleTheme()" class="text-secondary hover:text-primary text-lg" title="深夜模式">☾</button>
+                <div id="auth-area" class="flex items-center gap-3">
+                    <button onclick="showPage('login')" class="text-secondary hover:text-primary text-sm">登录</button>
+                    <button onclick="showPage('register')" class="px-4 py-1.5 btn-primary rounded-md text-sm">注册</button>
+                </div>
+                <div id="user-area" class="hidden items-center gap-4">
+                    <span id="current-user-name" class="text-primary text-sm"></span>
+                    <button onclick="logout()" class="text-tertiary hover:text-secondary text-xs">退出</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 py-8">
+
+        <!-- 广场页 -->
+        <div id="page-home" class="page active">
+            <div class="bg-card rounded-xl p-8 mb-10 text-center">
+                <p class="text-secondary text-lg italic mb-2" id="daily-quote">"人生忽如寄，莫辜负茶、汤、好天气。"</p>
+                <p class="text-tertiary text-sm">—— 今日寄语</p>
+            </div>
+
+            <div class="flex flex-wrap gap-4 mb-6 items-center justify-between">
+                <div class="flex gap-2 flex-wrap">
+                    <button class="filter-btn px-4 py-2 rounded-full btn-primary text-sm" data-value="all">全部</button>
+                    <button class="filter-btn px-4 py-2 rounded-full bg-card border border-base text-secondary text-sm" data-value="诗歌">诗歌</button>
+                    <button class="filter-btn px-4 py-2 rounded-full bg-card border border-base text-secondary text-sm" data-value="散文">散文</button>
+                    <button class="filter-btn px-4 py-2 rounded-full bg-card border border-base text-secondary text-sm" data-value="随笔">随笔</button>
+                    <button class="filter-btn px-4 py-2 rounded-full bg-card border border-base text-secondary text-sm" data-value="小说">小说</button>
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="search-input" placeholder="搜索标题、作者..." 
+                           class="px-4 py-2 border border-base rounded-md bg-card text-sm w-52">
+                    <select id="sort-select" class="px-4 py-2 border border-base rounded-md bg-card text-sm">
+                        <option value="latest">最新发布</option>
+                        <option value="hot">最多喜欢</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex gap-2 mb-6 flex-wrap">
+                <span class="text-tertiary text-sm mr-2">心情：</span>
+                <button class="mood-btn text-xs px-3 py-1 rounded-full bg-soft text-secondary" data-mood="all">全部</button>
+                <button class="mood-btn text-xs px-3 py-1 rounded-full bg-soft text-secondary" data-mood="平静">平静</button>
+                <button class="mood-btn text-xs px-3 py-1 rounded-full bg-soft text-secondary" data-mood="孤独">孤独</button>
+                <button class="mood-btn text-xs px-3 py-1 rounded-full bg-soft text-secondary" data-mood="温柔">温柔</button>
+                <button class="mood-btn text-xs px-3 py-1 rounded-full bg-soft text-secondary" data-mood="迷茫">迷茫</button>
+            </div>
+
+            <div id="works-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            <div id="empty-tip" class="hidden text-center py-20 text-tertiary">还没有作品，去写下第一篇吧</div>
+        </div>
+
+        <!-- 话题库 -->
+        <div id="page-topics" class="page">
+            <div class="mb-8">
+                <h2 class="text-2xl font-semibold text-primary mb-2">话题库</h2>
+                <p class="text-secondary text-sm">找到共鸣的主题，写下属于你的答案</p>
+            </div>
+            <div class="flex gap-4 mb-6 border-b border-base pb-4">
+                <button class="topic-tab-btn text-primary font-medium" data-tab="official">官方精选</button>
+                <button class="topic-tab-btn text-secondary" data-tab="user">用户自建</button>
+            </div>
+            <div class="flex justify-between items-center mb-6">
+                <input type="text" id="topic-search" placeholder="搜索话题..." class="px-4 py-2 border border-base rounded-md bg-card text-sm w-64">
+                <button onclick="openCreateTopicModal()" class="btn-primary px-4 py-2 rounded-md text-sm">+ 创建话题</button>
+            </div>
+            <div id="topics-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </div>
+
+        <!-- 话题详情 -->
+        <div id="page-topic-detail" class="page">
+            <button onclick="showPage('topics')" class="text-tertiary text-sm mb-6 hover:text-secondary">← 返回话题库</button>
+            <div class="bg-card rounded-xl p-8 mb-8">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <span class="topic-tag mb-3" id="topic-detail-category">情感</span>
+                        <h1 id="topic-detail-title" class="text-2xl font-bold text-primary mb-3"></h1>
+                        <p id="topic-detail-desc" class="text-secondary mb-4"></p>
+                        <div class="flex gap-6 text-sm text-tertiary">
+                            <span id="topic-detail-count">0 篇作品</span>
+                            <span id="topic-detail-creator">发起人：官方</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="createFromTopic()" class="btn-primary px-4 py-2 rounded-md text-sm">以此为题创作</button>
+                    </div>
+                </div>
+            </div>
+            <h3 class="text-lg font-medium text-primary mb-4">话题下的作品</h3>
+            <div id="topic-works-list" class="space-y-4"></div>
+        </div>
+
+        <!-- 书信漂流 -->
+        <div id="page-letters" class="page">
+            <div class="text-center mb-10">
+                <h2 class="text-2xl font-semibold text-primary mb-2">书信漂流</h2>
+                <p class="text-secondary text-sm">把心事封进信封，漂向未知的人</p>
+            </div>
+            <div class="max-w-2xl mx-auto">
+                <div class="flex gap-4 justify-center mb-8">
+                    <button onclick="openWriteLetterModal()" class="btn-primary px-6 py-3 rounded-md">写一封信</button>
+                    <button onclick="pickRandomLetter()" class="btn-secondary px-6 py-3 rounded-md">捞一封信</button>
+                </div>
+                <div id="letter-display" class="hidden">
+                    <div class="bg-card rounded-xl p-8 relative">
+                        <p class="text-secondary mb-6 text-sm">来自一位陌生人的信：</p>
+                        <div id="letter-content" class="article-content text-primary mb-8"></div>
+                    </div>
+                </div>
+                <div id="letter-empty" class="text-center py-16 text-tertiary">
+                    <p>漂流瓶里还没有信</p>
+                    <p class="text-sm mt-2">写下第一封，等待有人打捞</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 创作页 -->
+        <div id="page-create" class="page">
+            <div class="max-w-3xl mx-auto bg-card rounded-xl p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold text-primary">创作新作品</h2>
+                    <button onclick="enterFocusMode()" class="btn-secondary px-3 py-1 rounded-md text-sm">🌙 专注模式</button>
+                </div>
+                
+                <div class="space-y-5">
+                    <div>
+                        <label class="block text-sm text-secondary mb-2">标题</label>
+                        <input type="text" id="work-title" placeholder="请输入标题" class="w-full px-4 py-3 border border-base rounded-md text-lg">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm text-secondary mb-2">体裁</label>
+                            <select id="work-genre" class="w-full px-4 py-2 border border-base rounded-md">
+                                <option value="诗歌">诗歌</option>
+                                <option value="散文">散文</option>
+                                <option value="随笔">随笔</option>
+                                <option value="小说">小说</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-secondary mb-2">心情</label>
+                            <select id="work-mood" class="w-full px-4 py-2 border border-base rounded-md">
+                                <option value="平静">平静</option>
+                                <option value="孤独">孤独</option>
+                                <option value="温柔">温柔</option>
+                                <option value="迷茫">迷茫</option>
+                                <option value="炽热">炽热</option>
+                                <option value="清醒">清醒</option>
+                                <option value="疲惫">疲惫</option>
+                                <option value="期待">期待</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-secondary mb-2">收录话题（可选）</label>
+                        <select id="work-topic" class="w-full px-4 py-2 border border-base rounded-md">
+                            <option value="">不收录话题</option>
+                        </select>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-sm text-secondary">正文</label>
+                            <span id="word-count" class="text-xs text-tertiary">0 字</span>
+                        </div>
+                        <textarea id="work-content" rows="18" placeholder="在这里写下你的文字..."
+                                  class="w-full px-4 py-3 border border-base rounded-md"></textarea>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" id="work-private" class="rounded">
+                        <label for="work-private" class="text-sm text-secondary">设为私密，仅自己可见</label>
+                    </div>
+                    <div class="flex gap-3 pt-2">
+                        <button onclick="saveDraft()" class="px-6 py-2.5 btn-secondary rounded-md">保存草稿</button>
+                        <button onclick="publishWork()" class="px-6 py-2.5 btn-primary rounded-md">发布作品</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 作品详情 -->
+        <div id="page-detail" class="page">
+            <button onclick="showPage('home')" class="text-tertiary text-sm mb-6 hover:text-secondary">← 返回广场</button>
+            <article id="detail-article" class="max-w-3xl mx-auto bg-card rounded-xl p-10">
+                <h1 id="detail-title" class="text-3xl font-bold text-primary mb-3"></h1>
+                <div class="flex items-center gap-4 text-sm text-tertiary mb-8 pb-6 border-b border-base flex-wrap">
+                    <span id="detail-author"></span>
+                    <span id="detail-genre" class="px-2 py-0.5 bg-soft rounded text-xs"></span>
+                    <span id="detail-mood" class="px-2 py-0.5 bg-soft rounded text-xs"></span>
+                    <span id="detail-date"></span>
+                    <span id="detail-views"></span>
+                </div>
+                <div id="detail-content" class="article-content text-primary text-lg"></div>
+                
+                <div class="mt-10 pt-6 border-t border-base flex items-center justify-between">
+                    <div class="flex gap-4">
+                        <button id="like-btn" onclick="toggleLike()" class="flex items-center gap-2 px-4 py-2 rounded-full border border-base hover:bg-soft">
+                            <span id="like-icon">♡</span>
+                            <span id="like-count">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-10 pt-6 border-t border-base">
+                    <h3 class="text-primary font-medium mb-4">回声 <span id="comment-count" class="text-tertiary text-sm font-normal">(0)</span></h3>
+                    <div class="mb-6">
+                        <textarea id="comment-input" rows="2" placeholder="写下你的回声..." 
+                                  class="w-full px-4 py-3 border border-base rounded-md text-sm"></textarea>
+                        <div class="text-right mt-2">
+                            <button onclick="submitComment()" class="btn-primary px-4 py-1.5 rounded-md text-sm">发送</button>
+                        </div>
+                    </div>
+                    <div id="comments-list" class="space-y-4"></div>
+                </div>
+            </article>
+        </div>
+
+        <!-- 我的页面 -->
+        <div id="page-mine" class="page">
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-card rounded-xl p-8 mb-8">
+                    <div class="flex items-center gap-6 mb-6">
+                        <div class="w-16 h-16 rounded-full bg-soft flex items-center justify-center text-2xl text-accent">文</div>
+                        <div>
+                            <h2 id="mine-username" class="text-xl font-semibold text-primary">未登录</h2>
+                            <p class="text-secondary text-sm mt-1">在文字里安放自己</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-4 gap-4 text-center">
+                        <div><div id="stat-works" class="text-2xl font-bold text-primary">0</div><div class="text-xs text-tertiary mt-1">作品</div></div>
+                        <div><div id="stat-likes" class="text-2xl font-bold text-primary">0</div><div class="text-xs text-tertiary mt-1">获赞</div></div>
+                        <div><div id="stat-words" class="text-2xl font-bold text-primary">0</div><div class="text-xs text-tertiary mt-1">总字数</div></div>
+                        <div><div id="stat-streak" class="text-2xl font-bold text-primary">0</div><div class="text-xs text-tertiary mt-1">连续天数</div></div>
+                    </div>
+                    <div class="text-center mt-6">
+                        <button onclick="showAnnualReport()" class="btn-secondary px-4 py-2 rounded-md text-sm">📊 查看年度创作报告</button>
+                    </div>
+                </div>
+                
+                <div class="flex gap-2 mb-6 flex-wrap">
+                    <button class="mine-tab px-4 py-2 btn-primary rounded-md text-sm" data-tab="published">已发布</button>
+                    <button class="mine-tab px-4 py-2 bg-card border border-base text-secondary rounded-md text-sm" data-tab="private">私密作品</button>
+                    <button class="mine-tab px-4 py-2 bg-card border border-base text-secondary rounded-md text-sm" data-tab="draft">草稿箱</button>
+                </div>
+                
+                <div id="mine-content-area" class="space-y-4"></div>
+            </div>
+        </div>
+
+        <!-- 登录页 -->
+        <div id="page-login" class="page">
+            <div class="max-w-md mx-auto bg-card rounded-xl p-8 mt-16">
+                <h2 class="text-2xl font-semibold text-center mb-8 text-primary">欢迎回来</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm text-secondary mb-2">笔名</label>
+                        <input type="text" id="login-username" placeholder="请输入你的笔名" class="w-full px-4 py-3 border border-base rounded-md">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-secondary mb-2">密码</label>
+                        <input type="password" id="login-password" placeholder="请输入密码" class="w-full px-4 py-3 border border-base rounded-md">
+                    </div>
+                    <button onclick="handleLogin()" class="w-full py-3 btn-primary rounded-md mt-4">登录</button>
+                    <p class="text-center text-sm text-tertiary">
+                        还没有账号？<a class="text-accent cursor-pointer hover:underline" onclick="showPage('register')">立即注册</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 注册页 -->
+        <div id="page-register" class="page">
+            <div class="max-w-md mx-auto bg-card rounded-xl p-8 mt-16">
+                <h2 class="text-2xl font-semibold text-center mb-8 text-primary">加入青简</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm text-secondary mb-2">设置笔名</label>
+                        <input type="text" id="reg-username" placeholder="给自己取一个笔名" class="w-full px-4 py-3 border border-base rounded-md">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-secondary mb-2">设置密码</label>
+                        <input type="password" id="reg-password" placeholder="至少6位密码" class="w-full px-4 py-3 border border-base rounded-md">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-secondary mb-2">确认密码</label>
+                        <input type="password" id="reg-password2" placeholder="再次输入密码" class="w-full px-4 py-3 border border-base rounded-md">
+                    </div>
+                    <button onclick="handleRegister()" class="w-full py-3 btn-primary rounded-md mt-4">注册账号</button>
+                    <p class="text-center text-sm text-tertiary">
+                        已有账号？<a class="text-accent cursor-pointer hover:underline" onclick="showPage('login')">返回登录</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 创建话题模态框 -->
+    <div id="create-topic-modal" class="modal">
+        <div class="modal-content">
+            <h3 class="text-lg font-semibold text-primary mb-5">创建新话题</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm text-secondary mb-2">话题名称</label>
+                    <input type="text" id="new-topic-title" placeholder="例如：凌晨三点的胡思乱想" class="w-full px-4 py-2 border border-base rounded-md">
+                </div>
+                <div>
+                    <label class="block text-sm text-secondary mb-2">话题介绍</label>
+                    <textarea id="new-topic-desc" rows="3" placeholder="写一句话介绍这个话题..." class="w-full px-4 py-2 border border-base rounded-md text-sm"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm text-secondary mb-2">分类</label>
+                    <select id="new-topic-category" class="w-full px-4 py-2 border border-base rounded-md">
+                        <option value="情绪">情绪</option>
+                        <option value="成长">成长</option>
+                        <option value="生活">生活</option>
+                        <option value="情感">情感</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 mt-6">
+                <button onclick="closeCreateTopicModal()" class="btn-secondary px-4 py-2 rounded-md text-sm">取消</button>
+                <button onclick="createTopic()" class="btn-primary px-4 py-2 rounded-md text-sm">创建</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 写信模态框 -->
+    <div id="write-letter-modal" class="modal">
+        <div class="modal-content">
+            <h3 class="text-lg font-semibold text-primary mb-5">写一封漂流信</h3>
+            <div class="space-y-4">
+                <textarea id="letter-content-input" rows="8" placeholder="把想说的话写在这里，会有陌生人收到它..." 
+                          class="w-full px-4 py-3 border border-base rounded-md"></textarea>
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" id="letter-anonymous" checked class="rounded">
+                    <label for="letter-anonymous" class="text-sm text-secondary">匿名发送</label>
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 mt-6">
+                <button onclick="closeWriteLetterModal()" class="btn-secondary px-4 py-2 rounded-md text-sm">取消</button>
+                <button onclick="sendLetter()" class="btn-primary px-4 py-2 rounded-md text-sm">投入漂流</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 专注模式 -->
+    <div id="focus-mode">
+        <div class="max-w-3xl mx-auto px-6 py-10 h-screen flex flex-col">
+            <div class="flex justify-between items-center mb-6">
+                <div class="text-gray-400 text-sm">专注模式</div>
+                <div class="flex items-center gap-4">
+                    <select id="focus-timer" onchange="setFocusTimer()" class="bg-transparent border border-gray-600 text-gray-300 text-sm px-2 py-1 rounded">
+                        <option value="0">不限时</option>
+                        <option value="15">15 分钟</option>
+                        <option value="25">25 分钟</option>
+                        <option value="45">45 分钟</option>
+                    </select>
+                    <span id="timer-display" class="text-gray-400 text-sm">--:--</span>
+                    <button onclick="toggleWhiteNoise()" id="noise-btn" class="text-gray-400 text-sm hover:text-white">🔇 白噪音</button>
+                    <button onclick="exitFocusMode()" class="text-gray-400 text-sm hover:text-white">退出</button>
+                </div>
+            </div>
+            <input type="text" id="focus-title" placeholder="标题..." 
+                   class="bg-transparent border-none text-2xl text-gray-200 mb-4 focus:outline-none font-serif">
+            <textarea id="focus-editor" class="focus-editor" placeholder="静下心来，写点什么..."></textarea>
+        </div>
+    </div>
+
+    <!-- 温柔预警 -->
+    <div id="warm-modal" class="warm-modal">
+        <div class="bg-card rounded-xl p-8 max-w-md w-11/12 text-center">
+            <h3 class="text-xl font-semibold text-primary mb-4">💛 想和你说几句话</h3>
+            <p class="text-secondary mb-6 leading-relaxed">
+                读到你的文字，我们有些担心你此刻的心情。<br>
+                如果感到很难熬，请一定记得：你不是一个人。<br>
+                坏情绪总会过去的，你已经很勇敢了。
+            </p>
+            <p class="text-tertiary text-sm mb-6">
+                全国心理援助热线：<span class="text-accent">400-161-9995</span>
+            </p>
+            <div class="flex gap-3 justify-center">
+                <button onclick="closeWarmModal()" class="btn-secondary px-5 py-2 rounded-md">先放一放</button>
+                <button onclick="confirmWarnAndPublish()" class="btn-primary px-5 py-2 rounded-md">仍然发布</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 年度报告 -->
+    <div id="report-modal" class="modal">
+        <div class="modal-content max-w-lg">
+            <h3 class="text-xl font-semibold text-primary mb-6 text-center">📖 年度创作报告</h3>
+            <div id="report-content" class="space-y-4 text-secondary">
+                <p class="text-center text-sm">部署到服务器后，这里会生成你完整的年度创作总结</p>
+            </div>
+            <div class="text-center mt-6">
+                <button onclick="closeReportModal()" class="btn-secondary px-5 py-2 rounded-md">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="border-t border-base mt-20 py-8 text-center text-sm text-tertiary">
+        <p>青简 · 安放青年人内心的文字角落</p>
+    </footer>
+
+    <script>
+        // ========== 全局配置 ==========
+        const API_BASE = '/api';
+        let currentGenre = 'all';
+        let currentMood = 'all';
+        let currentSort = 'latest';
+        let currentWorkId = null;
+        let currentTopicId = null;
+        let currentMineTab = 'published';
+        let currentTopicTab = 'official';
+        let pendingPublish = false;
+        let focusTimer = null;
+        let whiteNoiseAudio = null;
+
+        // ========== 初始化 ==========
+        window.onload = function() {
+            initTheme();
+            renderDailyQuote();
+            loadWorks();
+            loadTopics();
+            initEventListeners();
+            checkAutoDarkMode();
+            updateAuthUI();
+        };
+
+        // ========== 请求封装 ==========
+        async function request(url, options = {}) {
+            const token = localStorage.getItem('qingjian_token');
+            const headers = { 'Content-Type': 'application/json', ...options.headers };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+
+            try {
+                const res = await fetch(API_BASE + url, { ...options, headers });
+                const data = await res.json();
+                if (!res.ok) {
+                    alert(data.message || '请求失败');
+                    throw new Error(data.message);
+                }
+                return data;
+            } catch (e) {
+                if (e.message.includes('登录')) {
+                    localStorage.removeItem('qingjian_token');
+                    localStorage.removeItem('qingjian_user');
+                    updateAuthUI();
+                }
+                throw e;
+            }
+        }
+
+        // ========== 主题 ==========
+        function initTheme() {
+            const saved = localStorage.getItem('qingjian_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', saved);
+            updateThemeIcon(saved);
+        }
+        function toggleTheme() {
+            const cur = document.documentElement.getAttribute('data-theme');
+            const next = cur === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('qingjian_theme', next);
+            updateThemeIcon(next);
+        }
+        function updateThemeIcon(t) {
+            document.querySelector('[onclick="toggleTheme()"]').textContent = t === 'dark' ? '☀' : '☾';
+        }
+        function checkAutoDarkMode() {
+            const h = new Date().getHours();
+            if (!localStorage.getItem('qingjian_theme') && (h >= 22 || h < 6)) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                updateThemeIcon('dark');
+            }
+        }
+
+        // ========== 每日寄语 ==========
+        function renderDailyQuote() {
+            const quotes = [
+                "人生忽如寄，莫辜负茶、汤、好天气。",
+                "你且迷这风浪，永远二十赶朝暮。",
+                "风遇山止，船到岸停。",
+                "慢慢来，好戏都在烟火里。",
+                "愿你遍历山河，仍觉人间值得。",
+                "心有山海，静而无边。",
+                "生活原本沉闷，但跑起来就有风。"
+            ];
+            const idx = new Date().getDate() % quotes.length;
+            document.getElementById('daily-quote').textContent = `"${quotes[idx]}"`;
+        }
+
+        // ========== 页面切换 ==========
+        function showPage(name) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + name).classList.add('active');
+            
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            const map = { home: 0, topics: 1, letters: 2, create: 3, mine: 4 };
+            if (map[name] !== undefined) document.querySelectorAll('.nav-link')[map[name]].classList.add('active');
+
+            if (name === 'home') loadWorks();
+            if (name === 'topics') loadTopics();
+            if (name === 'mine') loadMinePage();
+            if (name === 'create') loadTopicSelect();
+            
+            window.scrollTo(0, 0);
+            document.getElementById('reading-progress').style.width = '0%';
+        }
+
+        // ========== 认证 ==========
+        function getCurrentUser() {
+            try {
+                return JSON.parse(localStorage.getItem('qingjian_user') || 'null');
+            } catch { return null; }
+        }
+        function updateAuthUI() {
+            const user = getCurrentUser();
+            if (user) {
+                document.getElementById('auth-area').classList.add('hidden');
+                document.getElementById('user-area').classList.remove('hidden');
+                document.getElementById('user-area').classList.add('flex');
+                document.getElementById('current-user-name').textContent = user.username;
+            } else {
+                document.getElementById('auth-area').classList.remove('hidden');
+                document.getElementById('user-area').classList.add('hidden');
+            }
+        }
+        async function handleRegister() {
+            const u = document.getElementById('reg-username').value.trim();
+            const p1 = document.getElementById('reg-password').value;
+            const p2 = document.getElementById('reg-password2').value;
+            if (!u || !p1) return alert('请填写完整');
+            if (p1.length < 6) return alert('密码至少6位');
+            if (p1 !== p2) return alert('两次密码不一致');
+
+            try {
+                await request('/auth/register', { method: 'POST', body: JSON.stringify({ username: u, password: p1 }) });
+                alert('注册成功，请登录');
+                showPage('login');
+            } catch {}
+        }
+        async function handleLogin() {
+            const u = document.getElementById('login-username').value.trim();
+            const p = document.getElementById('login-password').value;
+            try {
+                const res = await request('/auth/login', { method: 'POST', body: JSON.stringify({ username: u, password: p }) });
+                localStorage.setItem('qingjian_token', res.token);
+                localStorage.setItem('qingjian_user', JSON.stringify(res.user));
+                updateAuthUI();
+                showPage('home');
+            } catch {}
+        }
+        function logout() {
+            localStorage.removeItem('qingjian_token');
+            localStorage.removeItem('qingjian_user');
+            updateAuthUI();
+            showPage('home');
+        }
+
+        // ========== 作品列表 ==========
+        async function loadWorks() {
+            const params = new URLSearchParams({
+                genre: currentGenre,
+                mood: currentMood,
+                sort: currentSort,
+                keyword: document.getElementById('search-input').value.trim()
+            });
+            const works = await request('/works/list?' + params.toString());
+            
+            const grid = document.getElementById('works-grid');
+            const empty = document.getElementById('empty-tip');
+
+            if (works.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            grid.innerHTML = works.map(w => `
+                <div class="bg-card rounded-xl p-6 card-hover cursor-pointer" onclick="openWorkDetail(${w.id})">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex gap-2">
+                            <span class="text-xs px-2 py-0.5 bg-soft text-secondary rounded">${w.genre}</span>
+                            ${w.mood ? `<span class="text-xs px-2 py-0.5 bg-soft text-secondary rounded">${w.mood}</span>` : ''}
+                        </div>
+                        <span class="text-xs text-tertiary">${formatDate(w.create_time)}</span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-primary mb-2 line-clamp-1">${w.title}</h3>
+                    <p class="text-secondary text-sm line-clamp-3 mb-4" style="line-height:1.7">${w.content}</p>
+                    <div class="flex items-center justify-between text-xs text-tertiary pt-3 border-t border-base">
+                        <span>${w.author_name}</span>
+                        <div class="flex gap-3"><span>👁 ${w.views}</span><span>♡ ${w.likes}</span></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ========== 作品详情 ==========
+        async function openWorkDetail(id) {
+            const w = await request('/works/' + id);
+            currentWorkId = id;
+
+            const art = document.getElementById('detail-article');
+            w.genre === '诗歌' ? art.classList.add('poetry') : art.classList.remove('poetry');
+
+            document.getElementById('detail-title').textContent = w.title;
+            document.getElementById('detail-author').textContent = w.author_name;
+            document.getElementById('detail-genre').textContent = w.genre;
+            document.getElementById('detail-mood').textContent = w.mood || '';
+            document.getElementById('detail-date').textContent = formatDate(w.create_time);
+            document.getElementById('detail-views').textContent = w.views + ' 阅读';
+            document.getElementById('detail-content').textContent = w.content;
+            document.getElementById('like-count').textContent = w.likes;
+
+            renderComments(w.comments || []);
+            showPage('detail');
+        }
+        function renderComments(cs) {
+            document.getElementById('comment-count').textContent = `(${cs.length})`;
+            const list = document.getElementById('comments-list');
+            if (cs.length === 0) {
+                list.innerHTML = '<p class="text-tertiary text-sm text-center py-4">还没有回声</p>';
+                return;
+            }
+            list.innerHTML = cs.map(c => `
+                <div class="pb-4 border-b border-base last:border-0">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-primary text-sm font-medium">${c.username}</span>
+                        <span class="text-tertiary text-xs">${formatDate(c.create_time)}</span>
+                    </div>
+                    <p class="text-secondary text-sm">${c.content}</p>
+                </div>
+            `).join('');
+        }
+        async function toggleLike() {
+            if (!getCurrentUser()) { alert('请先登录'); return showPage('login'); }
+            const res = await request('/works/like/' + currentWorkId, { method: 'POST' });
+            document.getElementById('like-icon').textContent = res.liked ? '♥' : '♡';
+            document.getElementById('like-icon').style.color = res.liked ? 'var(--accent)' : '';
+            const w = await request('/works/' + currentWorkId);
+            document.getElementById('like-count').textContent = w.likes;
+        }
+        async function submitComment() {
+            if (!getCurrentUser()) { alert('请先登录'); return showPage('login'); }
+            const val = document.getElementById('comment-input').value.trim();
+            if (!val) return;
+            await request('/works/comment/' + currentWorkId, { method: 'POST', body: JSON.stringify({ content: val }) });
+            document.getElementById('comment-input').value = '';
+            const w = await request('/works/' + currentWorkId);
+            renderComments(w.comments);
+        }
+
+        // ========== 话题 ==========
+        async function loadTopics() {
+            const type = currentTopicTab === 'official' ? 'official' : 'user';
+            const kw = document.getElementById('topic-search').value.trim();
+            const topics = await request('/topics/list?type=' + type + '&keyword=' + encodeURIComponent(kw));
+            
+            const grid = document.getElementById('topics-grid');
+            grid.innerHTML = topics.map(t => `
+                <div class="bg-card rounded-xl p-6 card-hover cursor-pointer" onclick="openTopicDetail(${t.id})">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="topic-tag">${t.category}</span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-primary mb-2">${t.title}</h3>
+                    <p class="text-secondary text-sm line-clamp-2 mb-4">${t.description}</p>
+                    <div class="text-xs text-tertiary">发起人：${t.creator_name}</div>
+                </div>
+            `).join('');
+            if (topics.length === 0) grid.innerHTML = '<p class="col-span-full text-center text-tertiary py-12">暂无话题</p>';
+        }
+        async function openTopicDetail(id) {
+            const t = await request('/topics/' + id);
+            currentTopicId = id;
+            document.getElementById('topic-detail-category').textContent = t.category;
+            document.getElementById('topic-detail-title').textContent = t.title;
+            document.getElementById('topic-detail-desc').textContent = t.description;
+            document.getElementById('topic-detail-creator').textContent = '发起人：' + t.creator_name;
+
+            const works = await request('/works/list?topicId=' + id);
+            document.getElementById('topic-detail-count').textContent = works.length + ' 篇作品';
+
+            const list = document.getElementById('topic-works-list');
+            if (works.length === 0) {
+                list.innerHTML = '<p class="text-center text-tertiary py-8">这个话题还没有作品</p>';
+            } else {
+                list.innerHTML = works.map(w => `
+                    <div class="bg-card rounded-lg p-5 card-hover cursor-pointer" onclick="openWorkDetail(${w.id})">
+                        <h4 class="font-medium text-primary mb-1">${w.title}</h4>
+                        <p class="text-secondary text-sm line-clamp-2 mb-2">${w.content}</p>
+                        <div class="flex justify-between text-xs text-tertiary">
+                            <span>${w.author_name}</span><span>${formatDate(w.create_time)}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            showPage('topic-detail');
+        }
+        function createFromTopic() {
+            if (!getCurrentUser()) { alert('请先登录'); return showPage('login'); }
+            showPage('create');
+            setTimeout(() => { document.getElementById('work-topic').value = currentTopicId; }, 100);
+        }
+        async function loadTopicSelect() {
+            const topics = await request('/topics/list');
+            const sel = document.getElementById('work-topic');
+            sel.innerHTML = '<option value="">不收录话题</option>' + topics.map(t => `<option value="${t.id}">${t.title}</option>`).join('');
+        }
+        function openCreateTopicModal() {
+            if (!getCurrentUser()) { alert('请先登录'); return showPage('login'); }
+            document.getElementById('create-topic-modal').classList.add('active');
+        }
+        function closeCreateTopicModal() {
+            document.getElementById('create-topic-modal').classList.remove('active');
+        }
+        async function createTopic() {
+            const title = document.getElementById('new-topic-title').value.trim();
+            const desc = document.getElementById('new-topic-desc').value.trim();
+            const cat = document.getElementById('new-topic-category').value;
+            if (!title || !desc) return alert('请填写完整');
+
+            await request('/topics/create', { method: 'POST', body: JSON.stringify({ title, description: desc, category: cat }) });
+            closeCreateTopicModal();
+            currentTopicTab = 'user';
+            document.querySelectorAll('.topic-tab-btn').forEach(b => {
+                b.classList.remove('text-primary','font-medium');
+                b.classList.add('text-secondary');
+            });
+            document.querySelector('[data-tab="user"]').classList.add('text-primary','font-medium');
+            loadTopics();
+            alert('创建成功');
+        }
+
+        // ========== 书信漂流 ==========
+        function openWriteLetterModal() {
+            if (!getCurrentUser()) { alert('请先登录'); return showPage('login'); }
+            document.getElementById('write-letter-modal').classList.add('active');
+        }
+        function closeWriteLetterModal() {
+            document.getElementById('write-letter-modal').classList.remove('active');
+        }
+        async function sendLetter() {
+            const content = document.getElementById('letter-content-input').value.trim();
+            if (!content) return alert('写点内容吧');
+            
+            if (checkNegativeWords(content)) {
+                pendingPublish = 'letter';
+                document.getElementById('warm-modal').classList.add('active');
+                return;
+            }
+            alert('信已投入漂流瓶！');
+            closeWriteLetterModal();
+        }
+        function pickRandomLetter() {
+            if (!getCurrentUser()) { alert('请先登录'); return showPage('login'); }
+            alert('漂流信功能演示版：正式部署后可捞到其他人的信');
+        }
+
+        // ========== 创作发布 ==========
+        function updateWordCount() {
+            const len = document.getElementById('work-content').value.length;
+            document.getElementById('word-count').textContent = len + ' 字';
+        }
+        document.getElementById('work-content').addEventListener('input', updateWordCount);
+
+        const NEGATIVE_WORDS = ['自杀', '想死', '不想活', '结束生命', '活不下去', '去死', '绝望到'];
+        
+        function checkNegativeWords(text) {
+            return NEGATIVE_WORDS.some(w => text.includes(w));
+        }
+
+        async function publishWork() {
+            if (!getCurrentUser()) { alert('请先登录'); return showPage('login'); }
+            
+            const title = document.getElementById('work-title').value.trim();
+            const content = document.getElementById('work-content').value;
+            const genre = document.getElementById('work-genre').value;
+            const mood = document.getElementById('work-mood').value;
+            const topicId = document.getElementById('work-topic').value;
+            const isPrivate = document.getElementById('work-private').checked;
+
+            if (!title) return alert('请填写标题');
+            if (!content) return alert('请填写正文');
+
+            // 温柔预警
+            if (checkNegativeWords(content)) {
+                pendingPublish = 'work';
+                document.getElementById('warm-modal').classList.add('active');
+                return;
+            }
+            await doPublishWork();
+        }
+
+        async function doPublishWork() {
+            const title = document.getElementById('work-title').value.trim();
+            const content = document.getElementById('work-content').value;
+            const genre = document.getElementById('work-genre').value;
+            const mood = document.getElementById('work-mood').value;
+            const topicId = document.getElementById('work-topic').value;
+            const isPrivate = document.getElementById('work-private').checked;
+
+            try {
+                await request('/works/publish', {
+                    method: 'POST',
+                    body: JSON.stringify({ title, content, genre, mood, topicId: topicId || null, isPrivate, isDraft: false })
+                });
+                document.getElementById('work-title').value = '';
+                document.getElementById('work-content').value = '';
+                updateWordCount();
+                alert('发布成功！');
+                showPage('home');
+            } catch {}
+        }
+
+        function saveDraft() {
+            alert('草稿功能演示版：正式部署后可保存到服务器');
+        }
+
+        function closeWarmModal() {
+            document.getElementById('warm-modal').classList.remove('active');
+            pendingPublish = false;
+        }
+
+        function confirmWarnAndPublish() {
+            document.getElementById('warm-modal').classList.remove('active');
+            if (pendingPublish === 'work') doPublishWork();
+            else if (pendingPublish === 'letter') sendLetter();
+            pendingPublish = false;
+        }
+
+        // ========== 专注模式 ==========
+        function enterFocusMode() {
+            if (!getCurrentUser()) { alert('请先登录'); return showPage('login'); }
+            document.getElementById('focus-title').value = document.getElementById('work-title').value;
+            document.getElementById('focus-editor').value = document.getElementById('work-content').value;
+            document.getElementById('focus-mode').classList.add('active');
+        }
+        function exitFocusMode() {
+            document.getElementById('work-title').value = document.getElementById('focus-title').value;
+            document.getElementById('work-content').value = document.getElementById('focus-editor').value;
+            updateWordCount();
+            document.getElementById('focus-mode').classList.remove('active');
+            clearInterval(focusTimer);
+            if (whiteNoiseAudio) { whiteNoiseAudio.pause(); whiteNoiseAudio = null; }
+        }
+        function setFocusTimer() {
+            clearInterval(focusTimer);
+            const mins = parseInt(document.getElementById('focus-timer').value);
+            if (mins === 0) { document.getElementById('timer-display').textContent = '--:--'; return; }
+            
+            let left = mins * 60;
+            updateTimerDisplay(left);
+            focusTimer = setInterval(() => {
+                left--;
+                updateTimerDisplay(left);
+                if (left <= 0) {
+                    clearInterval(focusTimer);
+                    alert('时间到啦，休息一下吧');
+                }
+            }, 1000);
+        }
+        function updateTimerDisplay(s) {
+            const m = Math.floor(s / 60).toString().padStart(2, '0');
+            const sec = (s % 60).toString().padStart(2, '0');
+            document.getElementById('timer-display').textContent = `${m}:${sec}`;
+        }
+        function toggleWhiteNoise() {
+            if (whiteNoiseAudio) {
+                whiteNoiseAudio.pause();
+                whiteNoiseAudio = null;
+                document.getElementById('noise-btn').textContent = '🔇 白噪音';
+            } else {
+                whiteNoiseAudio = new Audio('https://cdn.pixabay.com/download/audio/2022/03/15/audio_7a44f77a4.mp3');
+                whiteNoiseAudio.loop = true;
+                whiteNoiseAudio.volume = 0.3;
+                whiteNoiseAudio.play();
+                document.getElementById('noise-btn').textContent = '🔊 播放中';
+            }
+        }
+
+        // ========== 我的页面 ==========
+        async function loadMinePage() {
+            const user = getCurrentUser();
+            if (!user) {
+                document.getElementById('mine-username').textContent = '未登录';
+                document.getElementById('mine-content-area').innerHTML = '<p class="text-center text-tertiary py-10">请先登录</p>';
+                return;
+            }
+            document.getElementById('mine-username').textContent = user.username;
+
+            const works = await request('/user/works?type=' + currentMineTab);
+            
+            // 统计
+            const published = await request('/user/works?type=published');
+            const totalLikes = published.reduce((s, w) => s + w.likes, 0);
+            const totalWords = published.reduce((s, w) => s + w.content?.length||0, 0);
+            const days = await request('/user/writing-days');
+            
+            document.getElementById('stat-works').textContent = published.length;
+            document.getElementById('stat-likes').textContent = totalLikes;
+            document.getElementById('stat-words').textContent = totalWords;
+            document.getElementById('stat-streak').textContent = calcStreak(days);
+
+            const area = document.getElementById('mine-content-area');
+            if (works.length === 0) {
+                area.innerHTML = '<p class="text-center text-tertiary py-10">暂无内容</p>';
+                return;
+            }
+            area.innerHTML = works.map(w => `
+                <div class="bg-card rounded-lg p-5 border border-base flex items-center justify-between">
+                    <div class="flex-1 cursor-pointer" onclick="openWorkDetail(${w.id})">
+                        <div class="flex items-center gap-3 mb-1">
+                            <h4 class="font-medium text-primary">${w.title}</h4>
+                            <span class="text-xs px-2 py-0.5 bg-soft text-secondary rounded">${w.genre}</span>
+                            ${w.is_draft ? '<span class="text-xs px-2 py-0.5 bg-soft text-secondary rounded">草稿</span>' : ''}
+                            ${w.is_private ? '<span class="text-xs px-2 py-0.5 bg-soft text-secondary rounded">私密</span>' : ''}
+                        </div>
+                        <div class="text-xs text-tertiary flex gap-4">
+                            <span>${formatDate(w.create_time)}</span>
+                            ${!w.is_draft && !w.is_private ? `<span>${w.views} 阅读</span><span>${w.likes} 喜欢</span>` : ''}
+                        </div>
+                    </div>
+                    <button onclick="deleteWork(${w.id})" class="text-sm text-tertiary hover:text-red-500 px-3 py-1">删除</button>
+                </div>
+            `).join('');
+        }
+
+        function calcStreak(days) {
+            if (days.length === 0) return 0;
+            let streak = 0;
+            let cur = new Date();
+            while (true) {
+                if (days.includes(cur.toDateString())) {
+                    streak++;
+                    cur.setDate(cur.getDate() - 1);
+                } else if (streak === 0) {
+                    cur.setDate(cur.getDate() - 1);
+                    if (days.includes(cur.toDateString())) { streak++; cur.setDate(cur.getDate() - 1); }
+                    else break;
+                } else break;
+            }
+            return streak;
+        }
+
+        async function deleteWork(id) {
+            if (!confirm('确定删除？')) return;
+            await request('/works/' + id, { method: 'DELETE' });
+            loadMinePage();
+        }
+
+        // ========== 年度报告 ==========
+        function showAnnualReport() {
+            if (!getCurrentUser()) { alert('请先登录'); return showPage('login'); }
+            document.getElementById('report-modal').classList.add('active');
+        }
+        function closeReportModal() {
+            document.getElementById('report-modal').classList.remove('active');
+        }
+
+        // ========== 事件监听 ==========
+        function initEventListeners() {
+            // 体裁筛选
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn').forEach(b => {
+                        b.classList.remove('btn-primary');
+                        b.classList.add('bg-card','border','border-base','text-secondary');
+                    });
+                    this.classList.remove('bg-card','border','border-base','text-secondary');
+                    this.classList.add('btn-primary');
+                    currentGenre = this.dataset.value;
+                    loadWorks();
+                });
+            });
+            // 心情筛选
+            document.querySelectorAll('.mood-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.mood-btn').forEach(b => {
+                        b.classList.remove('btn-primary','text-white');
+                        b.classList.add('bg-soft','text-secondary');
+                    });
+                    this.classList.remove('bg-soft','text-secondary');
+                    this.classList.add('btn-primary','text-white');
+                    currentMood = this.dataset.mood;
+                    loadWorks();
+                });
+            });
+            // 搜索排序
+            document.getElementById('search-input').addEventListener('input', loadWorks);
+            document.getElementById('sort-select').addEventListener('change', e => {
+                currentSort = e.target.value;
+                loadWorks();
+            });
+            // 话题 tab
+            document.querySelectorAll('.topic-tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.topic-tab-btn').forEach(b => {
+                        b.classList.remove('text-primary','font-medium');
+                        b.classList.add('text-secondary');
+                    });
+                    this.classList.remove('text-secondary');
+                    this.classList.add('text-primary','font-medium');
+                    currentTopicTab = this.dataset.tab;
+                    loadTopics();
+                });
+            });
+            // 话题搜索
+            document.getElementById('topic-search').addEventListener('input', loadTopics);
+
+            // 我的 tab
+            document.querySelectorAll('.mine-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.mine-tab').forEach(t => {
+                        t.classList.remove('btn-primary');
+                        t.classList.add('bg-card','border','border-base','text-secondary');
+                    });
+                    this.classList.remove('bg-card','border','border-base','text-secondary');
+                    this.classList.add('btn-primary');
+                    currentMineTab = this.dataset.tab;
+                    loadMinePage();
+                });
+            });
+
+            // 滚动进度
+            window.addEventListener('scroll', () => {
+                if (!document.getElementById('page-detail').classList.contains('active')) return;
+                const p = (window.scrollY / (document.body.scrollHeight - innerHeight)) * 100;
+                document.getElementById('reading-progress').style.width = p + '%';
+            });
+        }
+
+        // ========== 工具 ==========
+        function formatDate(ts) {
+            const d = new Date(ts);
+            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        }
+    </script>
+</body>
+</html>
