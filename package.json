@@ -9,7 +9,7 @@
     "jsonwebtoken": "^9.0.2",
     "cors": "^2.8.5"
   },
-  "scripts": {
+ "scripts": {
+    "build": "echo 'build done'",
     "start": "node server.js"
   }
-}
